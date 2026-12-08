@@ -2,10 +2,11 @@ package no.nav.foreldrepenger.mottak.server.forvaltning;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import no.nav.foreldrepenger.kontrakter.fordel.JournalpostIdDto;
 import no.nav.foreldrepenger.kontrakter.fordel.SaksnummerDto;
-import no.nav.vedtak.felles.prosesstask.rest.dto.ProsessTaskIdDto;
 import no.nav.vedtak.sikkerhet.abac.AbacDataAttributter;
 import no.nav.vedtak.sikkerhet.abac.AbacDto;
 
@@ -15,7 +16,8 @@ public class SubmitJfortIMDto implements AbacDto {
     @Schema // (value = "taskID")
     @NotNull
     @Valid
-    private ProsessTaskIdDto prosessTaskIdDto;
+    @Min(0) @Max(Long.MAX_VALUE)
+    private Long prosessTaskId;
 
     @Schema // (value = "saksnummer")
     @NotNull
@@ -31,18 +33,18 @@ public class SubmitJfortIMDto implements AbacDto {
         // for Jackson
     }
 
-    public SubmitJfortIMDto(ProsessTaskIdDto prosessTaskIdDto, SaksnummerDto saksnummerDto, JournalpostIdDto journalpostIdDto) {
-        this.prosessTaskIdDto = prosessTaskIdDto;
+    public SubmitJfortIMDto(Long prosessTaskId, SaksnummerDto saksnummerDto, JournalpostIdDto journalpostIdDto) {
+        this.prosessTaskId = prosessTaskId;
         this.saksnummerDto = saksnummerDto;
         this.journalpostIdDto = journalpostIdDto;
     }
 
-    public ProsessTaskIdDto getProsessTaskIdDto() {
-        return prosessTaskIdDto;
+    public Long getProsessTaskId() {
+        return prosessTaskId;
     }
 
-    public void setProsessTaskIdDto(ProsessTaskIdDto prosessTaskIdDto) {
-        this.prosessTaskIdDto = prosessTaskIdDto;
+    public void setProsessTaskId(Long prosessTaskId) {
+        this.prosessTaskId = prosessTaskId;
     }
 
     public SaksnummerDto getSaksnummerDto() {

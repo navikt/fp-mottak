@@ -43,23 +43,12 @@ public class MottakMeldingDataWrapper {
     public MottakMeldingDataWrapper nesteSteg(TaskType stegnavn, LocalDateTime nesteKjøringEtter) {
         var nesteStegProsessTaskData = ProsessTaskData.forTaskType(stegnavn);
         nesteStegProsessTaskData.setNesteKjøringEtter(nesteKjøringEtter);
-
-        String sekvensnummer = getProsessTaskData().getSekvens();
-        if (sekvensnummer != null) {
-            long sekvens = Long.parseLong(sekvensnummer);
-            sekvensnummer = Long.toString(sekvens + 1);
-            nesteStegProsessTaskData.setSekvens(sekvensnummer);
-        }
+        nesteStegProsessTaskData.setSammeGruppeNesteSekvens(this.getProsessTaskData());
 
         var neste = new MottakMeldingDataWrapper(nesteStegProsessTaskData);
-        neste.copyData(this);
+        neste.addProperties(this.getProsessTaskData().getProperties());
+        neste.setPayload(this.getProsessTaskData().getPayloadAsString());
         return neste;
-    }
-
-    private void copyData(MottakMeldingDataWrapper fra) {
-        this.addProperties(fra.getProsessTaskData().getProperties());
-        this.setPayload(fra.getProsessTaskData().getPayloadAsString());
-        this.getProsessTaskData().setGruppe(fra.getProsessTaskData().getGruppe());
     }
 
     private void addProperties(Properties newProps) {
