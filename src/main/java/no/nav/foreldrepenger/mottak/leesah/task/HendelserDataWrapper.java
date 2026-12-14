@@ -24,19 +24,12 @@ public class HendelserDataWrapper {
 
     public HendelserDataWrapper nesteSteg(TaskType steg) {
         ProsessTaskData nesteStegProsessTaskData = ProsessTaskData.forTaskType(steg);
+        nesteStegProsessTaskData.setSammeGruppeNesteSekvens(this.getProsessTaskData());
 
-        String taskSekvensnummer = Optional.ofNullable(getProsessTaskData().getSekvens()).orElse("1");
-        Long taskSekvens = Long.parseLong(taskSekvensnummer) + 1;
-        nesteStegProsessTaskData.setSekvens(taskSekvens.toString());
         HendelserDataWrapper neste = new HendelserDataWrapper(nesteStegProsessTaskData);
-        neste.copyData(this);
+        neste.addProperties(this.getProsessTaskData().getProperties());
+        neste.setPayload(this.getProsessTaskData().getPayloadAsString());
         return neste;
-    }
-
-    private void copyData(HendelserDataWrapper fra) {
-        this.addProperties(fra.prosessTaskData.getProperties());
-        this.setPayload(fra.prosessTaskData.getPayloadAsString());
-        this.getProsessTaskData().setGruppe(fra.getProsessTaskData().getGruppe());
     }
 
     private void addProperties(Properties newProps) {

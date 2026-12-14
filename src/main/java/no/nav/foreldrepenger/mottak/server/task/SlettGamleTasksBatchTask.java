@@ -1,8 +1,5 @@
 package no.nav.foreldrepenger.mottak.server.task;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import no.nav.vedtak.felles.prosesstask.api.ProsessTask;
@@ -14,8 +11,6 @@ import no.nav.vedtak.felles.prosesstask.api.ProsessTaskTjeneste;
 @ProsessTask(value = "vedlikehold.tasks.slettgamle", cronExpression = "0 45 1 * * *", maxFailedRuns = 1)
 public class SlettGamleTasksBatchTask implements ProsessTaskHandler {
 
-    private static final Logger LOG = LoggerFactory.getLogger(SlettGamleTasksBatchTask.class);
-
     private final ProsessTaskTjeneste prosessTaskTjeneste;
 
     @Inject
@@ -25,7 +20,6 @@ public class SlettGamleTasksBatchTask implements ProsessTaskHandler {
 
     @Override
     public void doTask(ProsessTaskData prosessTaskData) {
-        var slettetTask = prosessTaskTjeneste.slettÅrsgamleFerdige();
-        LOG.info("Slettet {} tasks som er over ett år gamle.", slettetTask);
+        prosessTaskTjeneste.slettÅrsgamleFerdige();
     }
 }

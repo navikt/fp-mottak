@@ -108,7 +108,6 @@ class VurderSorteringTaskTest {
 
         var sorterHendelseTask = taskCaptor.getValue();
         assertThat(sorterHendelseTask.taskType()).isEqualTo(TaskType.forProsessTask(SorterHendelseTask.class));
-        assertThat(sorterHendelseTask.getSekvens()).isEqualTo("2");
         assertThat(sorterHendelseTask.getPropertyValue(HendelserDataWrapper.HENDELSE_ID)).isEqualTo(HENDELSE_ID);
         assertThat(sorterHendelseTask.getPropertyValue(HendelserDataWrapper.HENDELSE_TYPE)).isEqualTo(HendelseType.PDL_FØDSEL_OPPRETTET.getKode());
     }
@@ -331,7 +330,6 @@ class VurderSorteringTaskTest {
 
         var sorterHendelseTask = taskCaptor.getValue();
         assertThat(sorterHendelseTask.taskType()).isEqualTo(TaskType.forProsessTask(SorterHendelseTask.class));
-        assertThat(sorterHendelseTask.getSekvens()).isEqualTo("2");
         assertThat(sorterHendelseTask.getPropertyValue(HendelserDataWrapper.HENDELSE_ID)).isEqualTo("C");
         assertThat(sorterHendelseTask.getPropertyValue(HendelserDataWrapper.HENDELSE_TYPE)).isEqualTo(HendelseType.PDL_FØDSEL_KORRIGERT.getKode());
     }
@@ -455,7 +453,6 @@ class VurderSorteringTaskTest {
         verify(foreldreTjeneste, times(1)).hentForeldre(any());
         var sorterHendelseTask = taskCaptor.getValue();
         assertThat(sorterHendelseTask.taskType()).isEqualTo(TaskType.forProsessTask(SorterHendelseTask.class));
-        assertThat(sorterHendelseTask.getSekvens()).isEqualTo("2");
         assertThat(sorterHendelseTask.getPropertyValue(HendelserDataWrapper.HENDELSE_ID)).isEqualTo("B");
         assertThat(sorterHendelseTask.getPropertyValue(HendelserDataWrapper.HENDELSE_TYPE)).isEqualTo(HendelseType.PDL_FØDSEL_KORRIGERT.getKode());
     }

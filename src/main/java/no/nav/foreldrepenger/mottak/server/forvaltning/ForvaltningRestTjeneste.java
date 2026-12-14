@@ -78,11 +78,11 @@ public class ForvaltningRestTjeneste {
     @Path("/submit-journalfort-im")
     @BeskyttetRessurs(actionType = ActionType.CREATE, resourceType = ResourceType.DRIFT, sporingslogg = true)
     public Response submitJournalførtInntektsmelding(@Parameter(description = "Send im til angitt sak") @NotNull @Valid SubmitJfortIMDto dto) {
-        var data = taskTjeneste.finn(dto.getProsessTaskIdDto().getProsessTaskId());
-        if (data == null) {
+        var data = taskTjeneste.finn(dto.getProsessTaskId());
+        if (data.isEmpty()) {
             return Response.status(Response.Status.BAD_REQUEST).build();
         }
-        var fra = new MottakMeldingDataWrapper(data);
+        var fra = new MottakMeldingDataWrapper(data.get());
         var til = fra.nesteSteg(TaskType.forProsessTask(VLKlargjørerTask.class));
         til.setSaksnummer(dto.getSaksnummerDto().saksnummer());
         til.setArkivId(dto.getJournalpostIdDto().journalpostId());
@@ -96,11 +96,11 @@ public class ForvaltningRestTjeneste {
     @Path("/submit-journalforing-endelig")
     @BeskyttetRessurs(actionType = ActionType.CREATE, resourceType = ResourceType.DRIFT, sporingslogg = true)
     public Response submitJournalpostEndeligKlargjor(@Parameter(description = "Send im til angitt sak") @NotNull @Valid SubmitJfortIMDto dto) {
-        var data = taskTjeneste.finn(dto.getProsessTaskIdDto().getProsessTaskId());
-        if (data == null) {
+        var data = taskTjeneste.finn(dto.getProsessTaskId());
+        if (data.isEmpty()) {
             return Response.status(Response.Status.BAD_REQUEST).build();
         }
-        var fra = new MottakMeldingDataWrapper(data);
+        var fra = new MottakMeldingDataWrapper(data.get());
         if (!fra.getArkivId().equals(dto.getJournalpostIdDto().journalpostId())) {
             return Response.status(Response.Status.BAD_REQUEST).build();
         }
@@ -156,14 +156,15 @@ public class ForvaltningRestTjeneste {
     @Path("/fiks-arkiv-feil")
     @BeskyttetRessurs(actionType = ActionType.CREATE, resourceType = ResourceType.DRIFT, sporingslogg = true)
     public Response fiksarkivFeil(@Parameter(description = "Arkivfeil") @NotNull @Valid SubmitJfortIMDto dto) {
-        var data = taskTjeneste.finn(dto.getProsessTaskIdDto().getProsessTaskId());
-        if (data == null) {
+        var data = taskTjeneste.finn(dto.getProsessTaskId());
+        if (data.isEmpty()) {
             return Response.status(Response.Status.BAD_REQUEST).build();
         }
-        var fra = new MottakMeldingDataWrapper(data);
-        fra.setSaksnummer(dto.getSaksnummerDto().saksnummer());
-        fra.setArkivId(dto.getJournalpostIdDto().journalpostId());
-        taskTjeneste.lagre(fra.getProsessTaskData());
+        var fra = new MottakMeldingDataWrapper(data.get());
+        var til = fra.nesteSteg(data.get().taskType());
+        til.setSaksnummer(dto.getSaksnummerDto().saksnummer());
+        til.setArkivId(dto.getJournalpostIdDto().journalpostId());
+        taskTjeneste.lagre(til.getProsessTaskData());
         return Response.ok().build();
     }
 
@@ -173,13 +174,13 @@ public class ForvaltningRestTjeneste {
     @Path("/rerun-opprett-oppgave")
     @BeskyttetRessurs(actionType = ActionType.CREATE, resourceType = ResourceType.DRIFT, sporingslogg = false)
     public Response rerunOpprettOppgave(@Parameter(description = "TaskMedRef") @NotNull @Valid RetryTaskKanalrefDto dto) {
-        var eksisterendeTask = taskTjeneste.finn(dto.getProsessTaskIdDto().getProsessTaskId());
-        if (eksisterendeTask == null) {
+        var eksisterendeTask = taskTjeneste.finn(dto.getProsessTaskId());
+        if (eksisterendeTask.isEmpty()) {
             return Response.status(Response.Status.BAD_REQUEST).build();
         }
-        oppgaveRepository.fjernFeilopprettetOppgave(eksisterendeTask.getPropertyValue("arkivId"));
+        oppgaveRepository.fjernFeilopprettetOppgave(eksisterendeTask.get().getPropertyValue("arkivId"));
         var nyTask = ProsessTaskData.forProsessTask(OpprettGSakOppgaveTask.class);
-        nyTask.setProperties(eksisterendeTask.getProperties());
+        nyTask.setProperties(eksisterendeTask.get().getProperties());
         taskTjeneste.lagre(nyTask);
         return Response.ok().build();
     }
@@ -262,7 +263,7 @@ public class ForvaltningRestTjeneste {
 
     private void startTaskVedBehov(Class<? extends ProsessTaskHandler> taskKlasse) {
         var schedulerType = TaskType.forProsessTask(taskKlasse);
-        var eksisterende = !taskTjeneste.finnAktive(schedulerType, ProsessTaskStatus.KLAR).isEmpty();
+        var eksisterende = !taskTjeneste.finnAktiveForTaskType(schedulerType, ProsessTaskStatus.KLAR).isEmpty();
         if (!eksisterende) {
             var taskData = ProsessTaskData.forProsessTask(taskKlasse);
             taskTjeneste.lagre(taskData);
